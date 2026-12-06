@@ -1,37 +1,35 @@
 # AE25 Chromebook — Motion Studio
 
-A lightweight browser-based motion-design editor for Chromebooks. It runs as a static website and does not need an install or build step.
+A browser-based motion-design editor for Chromebooks. This is an independent project, not an Adobe product.
 
 ## Open the editor
 
-Visit the GitHub Pages site after Pages is enabled:
-
 https://alfiejf2901-glitch.github.io/ae-chromebook/
 
-If the page is not published yet, open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then save. GitHub may take a few minutes to publish the first build.
+## Implemented features
 
-## Current features
-
-- Responsive dark editor layout for desktop and Chromebook-sized screens.
-- Text and rectangle layers, layer selection, reordering and deletion.
+- Responsive multi-panel workspace.
+- Text and rectangle layers, plus imported image, video and audio layers.
+- Layer selection, reordering, duplication, visibility, locking and deletion.
 - Editable position, size, colour, scale, rotation, font size and opacity.
-- Timeline scrubbing and real-time playback.
-- Keyframes for position, size, scale, rotation and opacity, with linear interpolation between keys.
-- Save and reopen projects in the AE25 JSON project format.
-- Export the current composition frame as SVG.
-- Keyboard shortcuts: Space to play/pause, K to add a keyframe, Ctrl/⌘+S to save.
+- Blur, brightness, contrast and saturation effects.
+- Ellipse and rounded-rectangle clipping masks.
+- Timeline scrubbing, playback and transform/opacity keyframes.
+- Linear, ease-in, ease-out and ease-in-out interpolation.
+- Drag layers in the Composition viewer and drag keyframes on the timeline.
+- Undo/redo and browser local autosave.
+- Downloadable/openable projects in the editor's own JSON format.
+- SVG still-frame export.
+- Browser-based video rendering using MediaRecorder. MP4 is used only if the browser supports it; otherwise the export is WebM. Imported media audio is included where browser capture support permits.
 
-## Important format compatibility
+## Limitations
 
-This project is an independent browser editor, **not Adobe After Effects and not a native After Effects project converter**.
+This is not Adobe After Effects and does not convert native After Effects projects.
 
-- `.json`: supported for projects saved by this editor.
-- `.aep`: not supported. It is a proprietary After Effects project format.
-- `.aepx`: the file is XML-based, but converting its full composition, footage, effects, expressions and layer data into this editor is not implemented.
-- `.ffx`: preset selection is detected, but decoding and applying After Effects presets is not implemented.
+- `.aep`: unsupported proprietary format.
+- `.aepx`: XML can be checked, but full composition/footage/effects/expression conversion is not implemented.
+- `.ffx`: decoding and applying presets is not implemented.
+- Video export depends on browser codecs and Chromebook performance.
+- Advanced graph editing, expressions, 3D layers, motion blur, plugins and full professional compositing are not implemented.
 
-Do not rely on this editor to preserve or convert an After Effects project. Keep a backup of original project files and use the editor's own JSON format for work created here.
-
-## Roadmap
-
-Potential future work includes media and audio tracks, easing controls, more shape types, effects, video rendering, richer import/export, and a dedicated AEPX conversion pipeline.
+Keep backups of important projects. Use AE25 JSON for projects created here.
