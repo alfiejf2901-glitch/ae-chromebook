@@ -1,54 +1,182 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AE25 Chromebook — Motion Editor</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>AE25 Chromebook — Motion Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#111318;--panel:#1b1e26;--line:#343a48;--muted:#9aa3b5;--accent:#8b7cff;--text:#eef0f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
-button,input{font:inherit;color:inherit}button,.filelabel{background:#303648;border:1px solid #444d61;border-radius:7px;padding:7px 10px;cursor:pointer}button:hover,.filelabel:hover{border-color:var(--accent)}button.primary{background:#6557d9}
-header{min-height:54px;display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:#171a21;flex-wrap:wrap}.brand{font-weight:750}.brand b{color:#a99fff}.grow{flex:1}.status{color:var(--muted);font-size:12px}
-main{display:grid;grid-template-columns:220px minmax(280px,1fr) 250px;grid-template-rows:minmax(300px,1fr) 230px;height:calc(100vh - 60px);gap:1px;background:var(--line)}
-.panel{background:var(--panel);min-width:0;min-height:0;overflow:auto}.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0;padding:12px;border-bottom:1px solid var(--line)}
-.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3}.center{display:flex;flex-direction:column}.toolbar,.timeline-head{display:flex;align-items:center;gap:7px;padding:9px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.stage-wrap{flex:1;display:grid;place-items:center;min-height:0;padding:14px;background:#101218}.stage{width:min(100%,760px);aspect-ratio:16/9;background:#090b10;position:relative;overflow:hidden;border:1px solid #3a4050;container-type:inline-size}
-.stage-item{position:absolute;white-space:pre-wrap;user-select:none;overflow:hidden}.stage-item.selected{outline:1px dashed #b3aaff;outline-offset:2px}
-.addbar{display:flex;gap:6px;padding:10px}.addbar button{flex:1}.layer{display:flex;gap:7px;padding:9px 12px;border-bottom:1px solid #2b303b;cursor:pointer}.layer.active{background:#302c50}.layer small{color:var(--muted);margin-left:auto}
-.timeline{grid-column:2;grid-row:2;display:flex;flex-direction:column}.track-area{overflow:auto;flex:1;padding:8px 12px}.ruler{height:25px;display:flex;color:var(--muted);font-size:11px}.ruler span{flex:1;border-left:1px solid #414758;padding-left:4px}.track{height:34px;display:flex;align-items:center;border-bottom:1px solid #2b303b}.track-name{width:110px;flex-shrink:0;font-size:12px}.trackline{height:20px;position:relative;flex:1;background:repeating-linear-gradient(90deg,#2d3340 0,#2d3340 1px,transparent 1px,transparent 10%);border-radius:4px}.key{position:absolute;top:5px;width:9px;height:9px;background:#f3c96a;transform:rotate(45deg)}
-.field{padding:10px 12px;border-bottom:1px solid #2b303b}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input{width:100%;background:#11141b;border:1px solid #3a4050;border-radius:6px;padding:7px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{padding:12px;color:var(--muted);font-size:12px}input[type=file]{display:none}
-@media(max-width:800px){main{grid-template-columns:170px minmax(220px,1fr);grid-template-rows:minmax(320px,1fr) 220px auto;height:auto;min-height:calc(100vh - 60px)}.left{grid-row:1/3}.center{grid-column:2}.timeline{grid-column:2;grid-row:2}.right{grid-column:1/3;grid-row:3;min-height:260px}}
-</style></head>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#343846;--muted:#a3a8b8;--text:#f4f5fa;--accent:#9184ff;--accent2:#6254d8;--gold:#f4c96a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif}button,input,select{font:inherit;color:inherit}button,.filebtn{background:#2b2f3c;border:1px solid #44495b;border-radius:7px;padding:7px 10px;cursor:pointer;white-space:nowrap}button:hover,.filebtn:hover{border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent2);border-color:#8175ee}.danger{color:#ffaaaa}.top{min-height:58px;display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);background:#171920;flex-wrap:wrap}.brand{font-weight:800;font-size:16px;letter-spacing:.2px}.brand b{color:#a99fff}.status{font-size:12px;color:var(--muted)}.grow{flex:1}input[type=file]{display:none}
+main{height:calc(100vh - 58px);min-height:620px;display:grid;grid-template-columns:230px minmax(300px,1fr) 260px;grid-template-rows:minmax(300px,1fr) 255px;gap:1px;background:var(--line)}.panel{background:var(--panel);min-width:0;min-height:0;overflow:auto}.panel h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0;padding:12px;border-bottom:1px solid var(--line)}.left{grid-row:1/3}.right{grid-column:3;grid-row:1/3}.center{display:flex;flex-direction:column}.toolbar,.timeline-head{display:flex;align-items:center;gap:7px;padding:9px;border-bottom:1px solid var(--line);flex-wrap:wrap}.stage-wrap{flex:1;display:grid;place-items:center;min-height:0;padding:14px;background:#0d0f14}.stage{width:min(100%,850px);aspect-ratio:16/9;position:relative;overflow:hidden;background:#090b10;border:1px solid #414657;box-shadow:0 12px 40px #0007;container-type:inline-size}.stage-item{position:absolute;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;overflow:hidden;transform-origin:center center;user-select:none}.stage-item.selected{outline:1px dashed #bcb3ff;outline-offset:2px}.addbar{display:flex;gap:6px;padding:10px}.addbar button{flex:1}.layer{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid #292d38;cursor:pointer}.layer.active{background:#302c50}.layer .kind{color:#b9b1ff}.layer small{color:var(--muted);margin-left:auto}.layer-tools{display:flex;gap:3px;margin-left:auto}.layer-tools button{padding:2px 6px;font-size:11px}.field{padding:9px 11px;border-bottom:1px solid #292d38}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input,.field select{width:100%;background:#11141b;border:1px solid #3a4050;border-radius:6px;padding:7px;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{padding:12px;color:var(--muted);font-size:12px}.timeline{grid-column:2;grid-row:2;display:flex;flex-direction:column}.timeline-head{justify-content:space-between}.timeline-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.timeline-controls input[type=range]{width:min(260px,35vw)}.track-area{overflow:auto;flex:1;padding:8px 12px}.ruler{height:24px;display:flex;color:var(--muted);font-size:10px;margin-left:112px}.ruler span{flex:1;border-left:1px solid #414758;padding-left:4px}.track{height:34px;display:flex;align-items:center;border-bottom:1px solid #2b303b}.track-name{width:112px;flex-shrink:0;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trackline{height:20px;position:relative;flex:1;background:repeating-linear-gradient(90deg,#2d3340 0,#2d3340 1px,transparent 1px,transparent 10%);border-radius:4px;cursor:pointer}.key{position:absolute;top:5px;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);border:0;padding:0;min-width:0}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#ff7474;pointer-events:none;z-index:2}.kbd{border:1px solid #4a4f60;border-radius:4px;padding:1px 4px;color:var(--muted);font-size:10px}.muted{color:var(--muted)}.notice{margin:10px;padding:10px;border:1px solid #514b82;background:#282540;border-radius:7px;color:#dcd8ff;font-size:12px}.footer{padding:10px;color:var(--muted);font-size:11px}
+@media(max-width:900px){main{grid-template-columns:190px minmax(260px,1fr);grid-template-rows:minmax(350px,1fr) 230px auto;height:auto;min-height:calc(100vh - 58px)}.left{grid-row:1/3}.center{grid-column:2}.timeline{grid-column:2;grid-row:2}.right{grid-column:1/3;grid-row:3;min-height:280px}}
+@media(max-width:600px){.top{gap:6px}.brand{width:100%}main{display:flex;flex-direction:column;height:auto;min-height:0}.left{order:2;max-height:260px}.center{order:1;min-height:430px}.timeline{order:3;min-height:230px}.right{order:4;min-height:300px}.stage-wrap{padding:8px}.toolbar button{padding:6px 8px}.timeline-controls input[type=range]{width:130px}}
+</style>
+</head>
 <body>
-<header><div class="brand">AE<b>25</b> Chromebook</div><div class="status" id="status">New composition · 1920 × 1080</div><div class="grow"></div><button id="newBtn">New</button><button id="saveBtn">Save project</button><label class="filelabel" for="projectFile">Open project</label><input id="projectFile" type="file" accept=".json,.aepx,.aep"><label class="filelabel" for="presetFile">Import .ffx</label><input id="presetFile" type="file" accept=".ffx"></header>
+<header class="top">
+ <div class="brand">AE<b>25</b> Chromebook <span class="status">/ Motion Studio</span></div>
+ <span class="status" id="status">Ready · 1920 × 1080 · 30 fps</span><div class="grow"></div>
+ <button id="newBtn">New</button><button id="saveBtn" class="primary">Save project</button>
+ <label class="filebtn" for="projectFile">Open project</label><input id="projectFile" type="file" accept=".json,.aepx,.aep,application/json">
+ <label class="filebtn" for="presetFile">Import FFX</label><input id="presetFile" type="file" accept=".ffx">
+</header>
 <main>
-<section class="panel left"><h2>Project · Layers</h2><div class="addbar"><button id="addText">+ Text</button><button id="addShape">+ Shape</button></div><div id="layers"></div><div class="hint">Select a layer to edit its properties. This is an early browser prototype.</div></section>
-<section class="panel center"><div class="toolbar"><button id="playBtn" class="primary">▶ Play</button><button id="keyBtn">◆ Add keyframe</button><label class="status">Time <input id="time" type="number" min="0" max="30" step=".1" value="0" style="width:62px;background:#11141b;border:1px solid #3a4050;border-radius:5px;padding:4px"> s</label><div class="grow"></div><button id="exportBtn">Export frame (SVG)</button></div><div class="stage-wrap"><div class="stage" id="stage"></div></div></section>
-<section class="panel right"><h2>Properties</h2><div id="properties"><div class="hint">Choose a layer to see its properties.</div></div><h2>Format support</h2><div class="hint">This prototype opens its own JSON project files. AEPX XML can be inspected but is not converted into editable layers yet. AEP is proprietary. FFX is a proprietary binary preset and cannot yet be decoded or applied.</div></section>
-<section class="panel timeline"><div class="timeline-head"><strong>Timeline</strong><span class="status">30 seconds · prototype</span></div><div class="track-area"><div class="ruler" id="ruler"></div><div id="tracks"></div></div></section>
+<section class="panel left">
+ <h2>Project · Layers</h2>
+ <div class="addbar"><button id="addText">＋ Text</button><button id="addRect">＋ Shape</button></div>
+ <div id="layers"></div>
+ <div class="footer">Tip: select a layer, move the playhead and press <span class="kbd">Add key</span> to animate it.</div>
+</section>
+<section class="panel center">
+ <div class="toolbar">
+  <button id="playBtn" class="primary">▶ Play</button><button id="stopBtn">■ Stop</button><button id="keyBtn">◆ Add key</button>
+  <span class="status">Time <strong id="timeLabel">0.00s</strong></span><div class="grow"></div><button id="exportBtn">Export SVG</button>
+ </div>
+ <div class="stage-wrap"><div class="stage" id="stage" aria-label="Composition preview"></div></div>
+</section>
+<section class="panel timeline">
+ <div class="timeline-head"><strong>Timeline</strong><div class="timeline-controls"><span class="status">0–</span><input id="scrubber" type="range" min="0" max="10" step=".01" value="0"><span id="durationLabel" class="status">10.0s</span></div></div>
+ <div class="track-area"><div class="ruler" id="ruler"></div><div id="tracks"></div></div>
+</section>
+<section class="panel right">
+ <h2>Properties</h2><div id="properties"><div class="hint">Select a layer to edit it.</div></div>
+ <h2>Project settings</h2>
+ <div class="field pair"><div><label>Duration (seconds)</label><input id="duration" type="number" min="1" max="300" step="1" value="10"></div><div><label>Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div></div>
+ <div class="notice">Format note: this editor saves its own JSON projects. AEP/AEPX/FFX support is not native yet; see README for details.</div>
+ <div class="footer">Keyboard: Space = play/pause · K = add keyframe · Ctrl/⌘ + S = save.</div>
+</section>
 </main>
 <script>
-var state={layers:[],selected:null,time:0,duration:30,playing:false};function el(id){return document.getElementById(id)}function uid(){return Math.random().toString(36).slice(2,9)}
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var state={layers:[],selected:null,time:0,duration:10,fps:30,playing:false,lastTick:0,raf:0};
+function id(){return 'L'+Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function chosen(){return state.layers.find(function(x){return x.id===state.selected})}
-function add(type){var n=state.layers.length+1,l={id:uid(),type:type,name:(type==='text'?'Text ':'Shape ')+n,text:type==='text'?'Your text here':'',x:50,y:40,w:28,h:20,color:type==='text'?'#ffffff':'#8b7cff',fontSize:52,opacity:100,keyframes:[]};state.layers.push(l);state.selected=l.id;render()}
-function render(){renderLayers();renderStage();renderProps();renderTimeline()}
-function renderLayers(){el('layers').innerHTML='';state.layers.slice().reverse().forEach(function(l){var d=document.createElement('div');d.className='layer'+(l.id===state.selected?' active':'');d.innerHTML='<span>◆</span><span>'+esc(l.name)+'</span><small>'+l.type+'</small>';d.onclick=function(){state.selected=l.id;render()};el('layers').appendChild(d)})}
-function renderStage(){var s=el('stage');s.innerHTML='';state.layers.forEach(function(l){var e=document.createElement('div');e.className='stage-item'+(l.id===state.selected?' selected':'');Object.assign(e.style,{left:l.x+'%',top:l.y+'%',width:l.w+'%',height:l.h+'%',color:l.color,opacity:l.opacity/100,fontSize:(l.fontSize/10)+'cqw',fontWeight:'600',display:'flex',alignItems:'center',justifyContent:'center',background:l.type==='shape'?l.color:'transparent',borderRadius:l.type==='shape'?'8px':'0'});e.textContent=l.type==='text'?l.text:'';s.appendChild(e)})}
-function prop(label,key,type){var l=chosen();return '<div class="field"><label>'+label+'</label><input data-key="'+key+'" type="'+type+'" value="'+esc(l[key])+'"></div>'}
-function renderProps(){var l=chosen();if(!l){el('properties').innerHTML='<div class="hint">Choose a layer to see its properties.</div>';return}
-var h=prop('Layer name','name','text');if(l.type==='text')h+=prop('Text','text','text');
-h+='<div class="field pair"><div><label>X (%)</label><input data-key="x" type="number" value="'+l.x+'"></div><div><label>Y (%)</label><input data-key="y" type="number" value="'+l.y+'"></div></div><div class="field pair"><div><label>Width (%)</label><input data-key="w" type="number" value="'+l.w+'"></div><div><label>Height (%)</label><input data-key="h" type="number" value="'+l.h+'"></div></div>'+prop('Colour','color','color')+prop('Font size','fontSize','number')+prop('Opacity (%)','opacity','number')+'<div class="field"><button id="deleteLayer">Delete layer</button></div>';el('properties').innerHTML=h;
-el('properties').querySelectorAll('input').forEach(function(i){i.addEventListener('input',function(){var k=i.dataset.key;chosen()[k]=['x','y','w','h','fontSize','opacity'].indexOf(k)>=0?Number(i.value):i.value;renderStage()})});el('deleteLayer').onclick=function(){state.layers=state.layers.filter(function(x){return x.id!==state.selected});state.selected=null;render()}}
-function renderTimeline(){el('ruler').innerHTML='';for(var i=0;i<=10;i++){var sp=document.createElement('span');sp.textContent=(i*3)+'s';el('ruler').appendChild(sp)}el('tracks').innerHTML='';state.layers.forEach(function(l){var row=document.createElement('div');row.className='track';var name=document.createElement('div');name.className='track-name';name.textContent=l.name;var line=document.createElement('div');line.className='trackline';l.keyframes.forEach(function(k){var dot=document.createElement('i');dot.className='key';dot.style.left=(k.time/state.duration*100)+'%';line.appendChild(dot)});row.append(name,line);el('tracks').appendChild(row)})}
-function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
-el('addText').onclick=function(){add('text')};el('addShape').onclick=function(){add('shape')};
-el('time').oninput=function(e){state.time=Number(e.target.value)||0};
-el('keyBtn').onclick=function(){var l=chosen();if(!l)return;l.keyframes.push({time:state.time});renderTimeline()};
-el('newBtn').onclick=function(){if(confirm('Start a new project?')){state.layers=[];state.selected=null;state.time=0;render()}};
-el('saveBtn').onclick=function(){download(new Blob([JSON.stringify({format:'AE25-web-project',version:1,duration:state.duration,layers:state.layers},null,2)],{type:'application/json'}),'ae25-project.json')};
-el('exportBtn').onclick=function(){var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="100%" height="100%" fill="#090b10"/>';state.layers.forEach(function(l){if(l.type==='shape')svg+='<rect x="'+(l.x*19.2)+'" y="'+(l.y*10.8)+'" width="'+(l.w*19.2)+'" height="'+(l.h*10.8)+'" rx="18" fill="'+esc(l.color)+'" opacity="'+(l.opacity/100)+'"/>';else svg+='<text x="'+(l.x*19.2)+'" y="'+(l.y*10.8+65)+'" fill="'+esc(l.color)+'" font-size="'+l.fontSize+'" opacity="'+(l.opacity/100)+'">'+esc(l.text)+'</text>'});svg+='</svg>';download(new Blob([svg],{type:'image/svg+xml'}),'ae25-frame.svg')};
-el('projectFile').onchange=async function(e){var f=e.target.files[0];if(!f)return;var txt=await f.text();try{if(f.name.toLowerCase().endsWith('.aepx')){var doc=new DOMParser().parseFromString(txt,'text/xml');if(doc.querySelector('parsererror'))throw Error('Invalid XML');el('status').textContent='AEPX inspected — conversion not implemented';alert('AEPX is XML, but conversion into editable layers is not implemented yet.');return}if(f.name.toLowerCase().endsWith('.aep')){alert('AEP files are proprietary and cannot be opened by this prototype.');return}var p=JSON.parse(txt);if(p.format!=='AE25-web-project')throw Error('Unsupported project JSON');state.layers=p.layers||[];state.duration=p.duration||30;state.selected=state.layers[0]?state.layers[0].id:null;render()}catch(err){alert('Could not open this file: '+err.message)}e.target.value=''};
-el('presetFile').onchange=function(e){var f=e.target.files[0];if(!f)return;el('status').textContent='FFX detected: '+f.name;alert('FFX detected, but this proprietary preset format cannot yet be decoded or applied.');e.target.value=''};
-el('playBtn').onclick=function(){state.playing=!state.playing;el('playBtn').textContent=state.playing?'Ⅱ Pause':'▶ Play';if(state.playing){var start=performance.now()-state.time*1000;function tick(now){if(!state.playing)return;state.time=((now-start)/1000)%state.duration;el('time').value=state.time.toFixed(1);requestAnimationFrame(tick)}requestAnimationFrame(tick)}};
+function selected(){return state.layers.find(function(l){return l.id===state.selected})||null}
+function clamp(v,a,b){return Math.max(a,Math.min(b,Number(v)||0))}
+function sortKeys(l){l.keys.sort(function(a,b){return a.t-b.t})}
+function addLayer(type){
+ var n=state.layers.length+1,l={id:id(),type:type,name:(type==='text'?'Text ':'Shape ')+n,text:type==='text'?'Your text here':'',x:25,y:30,w:50,h:24,scale:1,rotation:0,color:type==='text'?'#ffffff':'#7768ef',fontSize:64,opacity:100,keys:[]};
+ l.keys=[{t:0,x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}];
+ state.layers.push(l);state.selected=l.id;render();
+}
+function baseProps(l){return {x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}}
+function valueAt(l,t){
+ var keys=l.keys.slice().sort(function(a,b){return a.t-b.t});
+ if(!keys.length)return baseProps(l);
+ if(t<=keys[0].t)return keys[0];
+ if(t>=keys[keys.length-1].t)return keys[keys.length-1];
+ for(var i=0;i<keys.length-1;i++){var a=keys[i],b=keys[i+1];if(t>=a.t&&t<=b.t){var f=(t-a.t)/(b.t-a.t);var o={};['x','y','w','h','scale','rotation','opacity'].forEach(function(k){o[k]=(a[k]===undefined?l[k]:a[k])+((b[k]===undefined?l[k]:b[k])-(a[k]===undefined?l[k]:a[k]))*f});return o}}
+ return baseProps(l)
+}
+function renderStage(){
+ var stage=$('stage');stage.innerHTML='';
+ state.layers.forEach(function(l){
+  var p=valueAt(l,state.time),e=document.createElement('div');
+  e.className='stage-item'+(l.id===state.selected?' selected':'');
+  e.style.left=p.x+'%';e.style.top=p.y+'%';e.style.width=p.w+'%';e.style.height=p.h+'%';
+  e.style.opacity=clamp(p.opacity,0,100)/100;e.style.transform='rotate('+p.rotation+'deg) scale('+p.scale+')';
+  e.style.color=l.color;e.style.fontSize='min('+(l.fontSize/19.2)+'cqw, 12vh)';e.style.fontWeight='650';
+  if(l.type==='shape'){e.style.background=l.color;e.style.borderRadius='10px'}
+  else{e.textContent=l.text;e.style.justifyContent='flex-start';e.style.alignItems='center'}
+  e.addEventListener('click',function(ev){ev.stopPropagation();state.selected=l.id;render()});
+  stage.appendChild(e);
+ });
+ $('timeLabel').textContent=state.time.toFixed(2)+'s';
+ $('scrubber').value=state.time;
+}
+function renderLayers(){
+ var root=$('layers');root.innerHTML='';
+ state.layers.slice().reverse().forEach(function(l){
+  var row=document.createElement('div');row.className='layer'+(l.id===state.selected?' active':'');
+  var name=document.createElement('span');name.textContent=l.name;
+  var kind=document.createElement('span');kind.className='kind';kind.textContent=l.type==='text'?'T':'▧';
+  var tools=document.createElement('span');tools.className='layer-tools';
+  var up=document.createElement('button');up.textContent='↑';up.title='Move layer up';up.onclick=function(ev){ev.stopPropagation();moveLayer(l.id,1)};
+  var down=document.createElement('button');down.textContent='↓';down.title='Move layer down';down.onclick=function(ev){ev.stopPropagation();moveLayer(l.id,-1)};
+  tools.append(up,down);row.append(kind,name,tools);row.onclick=function(){state.selected=l.id;render()};root.appendChild(row);
+ });
+}
+function moveLayer(layerId,delta){var i=state.layers.findIndex(function(l){return l.id===layerId}),j=i+delta;if(i<0||j<0||j>=state.layers.length)return;var tmp=state.layers[i];state.layers[i]=state.layers[j];state.layers[j]=tmp;render()}
+function inputField(label,key,type,value){
+ return '<div class="field"><label>'+label+'</label><input data-prop="'+key+'" type="'+type+'" value="'+esc(value)+'"></div>'
+}
+function renderProps(){
+ var l=selected();if(!l){$('properties').innerHTML='<div class="hint">Select a layer to edit it.</div>';return}
+ var h=inputField('Layer name','name','text',l.name);
+ if(l.type==='text')h+=inputField('Text content','text','text',l.text);
+ h+='<div class="field pair"><div><label>Position X (%)</label><input data-prop="x" type="number" value="'+l.x+'"></div><div><label>Position Y (%)</label><input data-prop="y" type="number" value="'+l.y+'"></div></div>';
+ h+='<div class="field pair"><div><label>Width (%)</label><input data-prop="w" type="number" value="'+l.w+'"></div><div><label>Height (%)</label><input data-prop="h" type="number" value="'+l.h+'"></div></div>';
+ h+='<div class="field pair"><div><label>Scale</label><input data-prop="scale" type="number" min=".05" max="5" step=".05" value="'+l.scale+'"></div><div><label>Rotation (°)</label><input data-prop="rotation" type="number" value="'+l.rotation+'"></div></div>';
+ h+=inputField('Colour','color','color',l.color);
+ if(l.type==='text')h+=inputField('Font size','fontSize','number',l.fontSize);
+ h+=inputField('Opacity (%)','opacity','number',l.opacity);
+ h+='<div class="field"><button id="deleteLayer" class="danger">Delete layer</button></div>';
+ $('properties').innerHTML=h;
+ $('properties').querySelectorAll('[data-prop]').forEach(function(input){
+  input.addEventListener('input',function(){
+   var key=input.dataset.prop,v=input.value;
+   if(['x','y','w','h','scale','rotation','fontSize','opacity'].indexOf(key)>=0)v=Number(v);
+   l[key]=v;
+   renderStage();renderLayers();
+  });
+ });
+ $('deleteLayer').onclick=function(){state.layers=state.layers.filter(function(x){return x.id!==l.id});state.selected=null;render()};
+}
+function renderTimeline(){
+ $('ruler').innerHTML='';for(var i=0;i<=10;i++){var s=document.createElement('span');s.textContent=(state.duration*i/10).toFixed(0)+'s';$('ruler').appendChild(s)}
+ $('tracks').innerHTML='';
+ state.layers.forEach(function(l){
+  var row=document.createElement('div');row.className='track';
+  var nm=document.createElement('div');nm.className='track-name';nm.textContent=l.name;
+  var line=document.createElement('div');line.className='trackline';line.dataset.layer=l.id;
+  l.keys.forEach(function(k){var dot=document.createElement('button');dot.className='key';dot.style.left=(k.t/state.duration*100)+'%';dot.title='Keyframe at '+k.t.toFixed(2)+'s';dot.onclick=function(ev){ev.stopPropagation();setTime(k.t)};line.appendChild(dot)});
+  line.addEventListener('click',function(ev){var r=line.getBoundingClientRect();setTime(clamp((ev.clientX-r.left)/r.width*state.duration,0,state.duration));state.selected=l.id;renderLayers()});
+  row.append(nm,line);$('tracks').appendChild(row);
+ });
+}
+function render(){renderLayers();renderProps();renderTimeline();renderStage();$('duration').value=state.duration;$('fps').value=String(state.fps);$('durationLabel').textContent=state.duration.toFixed(1)+'s'}
+function setTime(t){state.time=clamp(t,0,state.duration);renderStage()}
+function addKey(){
+ var l=selected();if(!l){$('status').textContent='Select a layer before adding a keyframe';return}
+ var p=baseProps(l),existing=l.keys.find(function(k){return Math.abs(k.t-state.time)<.0001});
+ if(existing)Object.keys(p).forEach(function(k){existing[k]=p[k]});
+ else{p.t=state.time;l.keys.push(p)}
+ sortKeys(l);renderTimeline();renderStage();$('status').textContent='Keyframe saved at '+state.time.toFixed(2)+'s';
+}
+function stop(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$('playBtn').textContent='▶ Play'}
+function play(){if(state.playing){stop();return}if(state.time>=state.duration)setTime(0);state.playing=true;$('playBtn').textContent='Ⅱ Pause';state.lastTick=performance.now();function tick(now){if(!state.playing)return;var dt=(now-state.lastTick)/1000;state.lastTick=now;state.time+=dt;if(state.time>state.duration){setTime(0)}else{state.time=Math.min(state.time,state.duration);renderStage()}state.raf=requestAnimationFrame(tick)}state.raf=requestAnimationFrame(tick)}
+function download(blob,name){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1200)}
+function save(){var project={format:'AE25-chromebook-project',version:2,duration:state.duration,fps:state.fps,layers:state.layers};download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'ae25-project.json');$('status').textContent='Project saved as JSON'}
+function openProject(p){
+ if(!p||!Array.isArray(p.layers))throw Error('This file is not a supported AE25 project');
+ state.duration=clamp(p.duration||10,1,300);state.fps=[24,30,60].indexOf(Number(p.fps))>=0?Number(p.fps):30;
+ state.layers=p.layers.map(function(old){var l=Object.assign({id:id(),type:'text',name:'Layer',text:'',x:25,y:25,w:50,h:25,scale:1,rotation:0,color:'#ffffff',fontSize:64,opacity:100,keys:[]},old);if(!Array.isArray(l.keys))l.keys=[];if(!l.keys.length){var k=baseProps(l);k.t=0;l.keys=[k]}sortKeys(l);return l});
+ state.selected=state.layers[0]?state.layers[0].id:null;setTime(0);render();
+}
+$('addText').onclick=function(){addLayer('text')};$('addRect').onclick=function(){addLayer('shape')};
+$('keyBtn').onclick=addKey;$('playBtn').onclick=play;$('stopBtn').onclick=function(){stop();setTime(0)};
+$('scrubber').oninput=function(){setTime(Number(this.value))};
+$('duration').onchange=function(){state.duration=clamp(this.value,1,300);setTime(Math.min(state.time,state.duration));renderTimeline();$('durationLabel').textContent=state.duration.toFixed(1)+'s'};
+$('fps').onchange=function(){state.fps=Number(this.value)};
+$('newBtn').onclick=function(){if(confirm('Start a new project? Unsaved changes will be lost.')){stop();state.layers=[];state.selected=null;state.time=0;state.duration=10;state.fps=30;render();$('status').textContent='New composition'}};
+$('saveBtn').onclick=save;
+$('projectFile').onchange=async function(ev){var f=ev.target.files[0];if(!f)return;try{var txt=await f.text();if(f.name.toLowerCase().endsWith('.aep'))throw Error('AEP is a proprietary After Effects format and cannot be decoded by this browser editor.');if(f.name.toLowerCase().endsWith('.aepx')){var xml=new DOMParser().parseFromString(txt,'application/xml');if(xml.querySelector('parsererror'))throw Error('The AEPX file is not valid XML.');throw Error('This AEPX file is valid XML, but translating After Effects compositions and effects into this editor is not implemented yet.');}openProject(JSON.parse(txt));$('status').textContent='Project opened'}catch(err){alert('Could not open file: '+err.message)}ev.target.value=''};
+$('presetFile').onchange=function(ev){var f=ev.target.files[0];if(!f)return;alert('The file "'+f.name+'" was selected. FFX is a proprietary preset format; applying it is not supported yet.');$('status').textContent='FFX import is not available yet';ev.target.value=''};
+$('exportBtn').onclick=function(){
+ var svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">','<rect width="1920" height="1080" fill="#090b10"/>'];
+ state.layers.forEach(function(l){var p=valueAt(l,state.time),x=p.x*19.2,y=p.y*10.8,w=p.w*19.2,h=p.h*10.8,op=clamp(p.opacity,0,100)/100;
+ if(l.type==='shape')svg.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="18" fill="'+esc(l.color)+'" opacity="'+op+'" transform="rotate('+p.rotation+' '+(x+w/2)+' '+(y+h/2)+')"/>');
+ else svg.push('<text x="'+x+'" y="'+(y+Math.min(h,l.fontSize))+'" fill="'+esc(l.color)+'" font-size="'+l.fontSize+'" opacity="'+op+'" transform="rotate('+p.rotation+' '+(x+w/2)+' '+(y+h/2)+')">'+esc(l.text)+'</text>');
+ });
+ svg.push('</svg>');download(new Blob([svg.join('')],{type:'image/svg+xml'}),'ae25-frame.svg');
+};
+$('stage').addEventListener('click',function(){state.selected=null;renderProps();renderLayers();renderStage()});
+document.addEventListener('keydown',function(e){var tag=document.activeElement&&document.activeElement.tagName;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if(tag!=='INPUT'&&tag!=='TEXTAREA'&&e.code==='Space'){e.preventDefault();play()}else if(tag!=='INPUT'&&tag!=='TEXTAREA'&&e.key.toLowerCase()==='k'){e.preventDefault();addKey()}});
 render();
-</script></body></html>
+})();
+</script>
+</body>
+</html>
