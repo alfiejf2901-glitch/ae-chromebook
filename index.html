@@ -317,7 +317,8 @@ $('exportBtn').onclick=function(){
   var p=valueAt(l,state.time),x=p.x*19.2,y=p.y*10.8,w=p.w*19.2,h=p.h*10.8,op=clamp(p.opacity,0,100)/100;
   if(l.visible===false||l.type==='audio'||l.type==='video')return;
   var attrs=' opacity="'+op+'" transform="rotate('+p.rotation+' '+(x+w/2)+' '+(y+h/2)+')"';
-  var style=' style="';
+  var style=' style="',hasFx=(l.blur||l.glow||l.shadow||((l.brightness!==undefined&&l.brightness!==100))||((l.contrast!==undefined&&l.contrast!==100))||((l.saturation!==undefined&&l.saturation!==100))||(l.hue||0)||(l.grayscale||0)||(l.sepia||0)||(l.invert||0));
+  if(hasFx)style+='filter:url(#fx'+i+') ';
   if((l.brightness!==undefined&&l.brightness!==100))style+='brightness('+(l.brightness/100)+') ';
   if((l.contrast!==undefined&&l.contrast!==100))style+='contrast('+(l.contrast/100)+') ';
   if((l.saturation!==undefined&&l.saturation!==100))style+='saturate('+(l.saturation/100)+') ';
@@ -325,12 +326,11 @@ $('exportBtn').onclick=function(){
   if((l.grayscale||0)>0)style+='grayscale('+(l.grayscale/100)+') ';
   if((l.sepia||0)>0)style+='sepia('+(l.sepia/100)+') ';
   if((l.invert||0)>0)style+='invert('+(l.invert/100)+') ';
-  style=style.trim()==='style="'?'':style.trim()+'"';
-  var filter=(l.blur||l.glow||l.shadow||((l.brightness!==undefined&&l.brightness!==100))||((l.contrast!==undefined&&l.contrast!==100))||((l.saturation!==undefined&&l.saturation!==100))||(l.hue||0)||(l.grayscale||0)||(l.sepia||0)||(l.invert||0))?' filter="url(#fx'+i+')"':'';
+  if(l.blendMode&&l.blendMode!=='normal')style+='mix-blend-mode:'+esc(l.blendMode)+';';
+  style=style===' style="'?'':style.trim()+'"';
   var clip=(l.mask==='circle'||l.mask==='rounded')?' clip-path="url(#clip'+i+')"':'';
-  var blend=l.blendMode&&l.blendMode!=='normal'?' style="mix-blend-mode:'+esc(l.blendMode)+'"':'';
-  if(l.type==='image')svg.push('<image xlink:href="'+esc(l.src||'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"'+attrs+filter+clip+style+blend+'/>');
-  else if(l.type==='shape')svg.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="18" fill="'+esc(l.color)+'"'+(l.stroke>0?' stroke="'+esc(l.strokeColor||'#ffffff')+'" stroke-width="'+(l.stroke*2)+'"':'')+attrs+filter+clip+style+blend+'/>');
+  if(l.type==='image')svg.push('<image xlink:href="'+esc(l.src||'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"'+attrs+clip+style+'/>');
+  else if(l.type==='shape')svg.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="18" fill="'+esc(l.color)+'"'+(l.stroke>0?' stroke="'+esc(l.strokeColor||'#ffffff')+'" stroke-width="'+(l.stroke*2)+'"':'')+attrs+clip+style+'/>');
   else svg.push('<text x="'+x+'" y="'+(y+Math.min(h,l.fontSize))+'" fill="'+esc(l.color)+'" font-size="'+l.fontSize+'"'+(l.stroke>0?' stroke="'+esc(l.strokeColor||'#ffffff')+'" stroke-width="'+(l.stroke*2)+'" paint-order="stroke fill"':'')+attrs+filter+style+blend+'>'+esc(l.text)+'</text>');
  });
  svg.push('</svg>');download(new Blob([svg.join('')],{type:'image/svg+xml'}),'ae25-frame.svg');
