@@ -17,14 +17,14 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
 <header class="top">
  <div class="brand">AE<b>25</b> Chromebook <span class="status">/ Motion Studio</span></div>
  <span class="status" id="status">Ready · 1920 × 1080 · 30 fps</span><div class="grow"></div>
- <button id="newBtn">New</button><button id="saveBtn" class="primary">Save project</button>
+ <button id="undoBtn" disabled>↶ Undo</button><button id="redoBtn" disabled>↷ Redo</button><button id="newBtn">New</button><button id="saveBtn" class="primary">Save project</button>
  <label class="filebtn" for="projectFile">Open project</label><input id="projectFile" type="file" accept=".json,.aepx,.aep,application/json">
  <label class="filebtn" for="presetFile">Import FFX</label><input id="presetFile" type="file" accept=".ffx">
 </header>
 <main>
 <section class="panel left">
  <h2>Project · Layers</h2>
- <div class="addbar"><button id="addText">＋ Text</button><button id="addRect">＋ Shape</button><button id="imageBtn">＋ Image</button><input id="imageFile" type="file" accept="image/*"></div>
+ <div class="addbar"><button id="addText">＋ Text</button><button id="addRect">＋ Shape</button><button id="imageBtn">＋ Media</button><input id="imageFile" type="file" accept="image/*,video/*,audio/*"></div>
  <div id="layers"></div>
  <div class="footer">Drag layers in the Composition viewer. Select a layer, move the playhead and add keyframes to animate it.</div>
 </section>
@@ -58,7 +58,7 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
 <section class="panel center">
  <div class="toolbar">
   <button id="playBtn" class="primary">▶ Play</button><button id="stopBtn">■ Stop</button><button id="keyBtn">◆ Add key</button><button id="duplicateBtn">Duplicate</button>
-  <span class="status">Time <strong id="timeLabel">0.00s</strong></span><div class="grow"></div><button id="exportBtn">Export SVG</button>
+  <span class="status">Time <strong id="timeLabel">0.00s</strong></span><div class="grow"></div><button id="exportBtn">Export SVG</button><button id="exportVideoBtn">Render Video</button>
  </div>
  <div class="stage-wrap"><div class="stage" id="stage" aria-label="Composition preview"></div></div>
 </section>
@@ -78,14 +78,15 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var state={layers:[],selected:null,time:0,duration:10,fps:30,playing:false,lastTick:0,raf:0};
+var state={layers:[],selected:null,time:0,duration:10,fps:30,playing:false,lastTick:0,raf:0};var undoStack=[],redoStack=[],autosaveTimer=0;
 function id(){return 'L'+Math.random().toString(36).slice(2,9)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function selected(){return state.layers.find(function(l){return l.id===state.selected})||null}
+function snap(){return JSON.stringify({layers:state.layers,selected:state.selected,time:state.time,duration:state.duration,fps:state.fps})}function checkpoint(){undoStack.push(snap());if(undoStack.length>30)undoStack.shift();redoStack=[];histUI()}function histUI(){$('undoBtn').disabled=!undoStack.length;$('redoBtn').disabled=!redoStack.length}function restore(s){var p=JSON.parse(s);Object.assign(state,p);render();histUI()}function undo(){if(undoStack.length){redoStack.push(snap());restore(undoStack.pop())}}function redo(){if(redoStack.length){undoStack.push(snap());restore(redoStack.pop())}}function autosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(function(){try{localStorage.setItem('ae25-autosave',snap())}catch(e){}},500)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,Number(v)||0))}
 function sortKeys(l){l.keys.sort(function(a,b){return a.t-b.t})}
 function addLayer(type){
- var n=state.layers.length+1,l={id:id(),type:type,name:(type==='text'?'Text ':'Shape ')+n,text:type==='text'?'Your text here':'',x:25,y:30,w:50,h:24,scale:1,rotation:0,color:type==='text'?'#ffffff':'#7768ef',fontSize:64,opacity:100,visible:true,locked:false,keys:[]};
+ checkpoint();var n=state.layers.length+1,l={id:id(),type:type,name:(type==='text'?'Text ':'Shape ')+n,text:type==='text'?'Your text here':'',x:25,y:30,w:50,h:24,scale:1,rotation:0,color:type==='text'?'#ffffff':'#7768ef',fontSize:64,opacity:100,visible:true,locked:false,keys:[]};
  l.keys=[{t:0,x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}];
  state.layers.push(l);state.selected=l.id;render();
 }
@@ -135,12 +136,12 @@ function renderLayers(){
   var tools=document.createElement('span');tools.className='layer-tools';
   var up=document.createElement('button');up.textContent='↑';up.title='Move layer up';up.onclick=function(ev){ev.stopPropagation();moveLayer(l.id,1)};
   var down=document.createElement('button');down.textContent='↓';down.title='Move layer down';down.onclick=function(ev){ev.stopPropagation();moveLayer(l.id,-1)};
-  var eye=document.createElement('button');eye.textContent=l.visible===false?'○':'◉';eye.title='Toggle visibility';eye.onclick=function(ev){ev.stopPropagation();l.visible=l.visible===false?true:false;renderStage();renderLayers()};
-  var lock=document.createElement('button');lock.textContent=l.locked?'🔒':'🔓';lock.title='Toggle lock';lock.onclick=function(ev){ev.stopPropagation();l.locked=!l.locked;renderLayers()};
+  var eye=document.createElement('button');eye.textContent=l.visible===false?'○':'◉';eye.title='Toggle visibility';eye.onclick=function(ev){ev.stopPropagation();checkpoint();l.visible=l.visible===false?true:false;renderStage();renderLayers()};
+  var lock=document.createElement('button');lock.textContent=l.locked?'🔒':'🔓';lock.title='Toggle lock';lock.onclick=function(ev){ev.stopPropagation();checkpoint();l.locked=!l.locked;renderLayers()};
   tools.append(eye,lock,up,down);row.append(kind,name,tools);row.onclick=function(){state.selected=l.id;render()};root.appendChild(row);
  });
 }
-function moveLayer(layerId,delta){var i=state.layers.findIndex(function(l){return l.id===layerId}),j=i+delta;if(i<0||j<0||j>=state.layers.length)return;var tmp=state.layers[i];state.layers[i]=state.layers[j];state.layers[j]=tmp;render()}
+function moveLayer(layerId,delta){checkpoint();var i=state.layers.findIndex(function(l){return l.id===layerId}),j=i+delta;if(i<0||j<0||j>=state.layers.length)return;var tmp=state.layers[i];state.layers[i]=state.layers[j];state.layers[j]=tmp;render()}
 function inputField(label,key,type,value){
  return '<div class="field"><label>'+label+'</label><input data-prop="'+key+'" type="'+type+'" value="'+esc(value)+'"></div>'
 }
@@ -158,7 +159,7 @@ function renderProps(){
  h+='<div class="field"><button id="deleteLayer" class="danger">Delete layer</button></div>';
  $('properties').innerHTML=h;
  $('properties').querySelectorAll('[data-prop]').forEach(function(input){
-  input.addEventListener('input',function(){
+  input.addEventListener('focus',function(){checkpoint()},{once:true});input.addEventListener('input',function(){
    var key=input.dataset.prop,v=input.value;
    if(['x','y','w','h','scale','rotation','fontSize','opacity'].indexOf(key)>=0)v=Number(v);
    if(key==='name'||key==='text'||key==='color'||key==='fontSize')l[key]=v;else setAnimatedValue(l,key,v);
@@ -179,13 +180,13 @@ function renderTimeline(){
   row.append(nm,line);$('tracks').appendChild(row);
  });
 }
-function render(){renderLayers();renderProps();renderTimeline();renderStage();var active=selected();$('effectHint').textContent=active?'Editing: '+active.name+' · '+active.type+' layer. Adjust detailed values in the Properties panel.':'Select a layer in the Project panel to show its controls here.';$('duration').value=state.duration;$('fps').value=String(state.fps);$('durationLabel').textContent=state.duration.toFixed(1)+'s'}
+function render(){renderLayers();renderProps();renderTimeline();renderStage();autosave();histUI();var active=selected();$('effectHint').textContent=active?'Editing: '+active.name+' · '+active.type+' layer. Adjust detailed values in the Properties panel.':'Select a layer in the Project panel to show its controls here.';$('duration').value=state.duration;$('fps').value=String(state.fps);$('durationLabel').textContent=state.duration.toFixed(1)+'s'}
 function setTime(t){state.time=clamp(t,0,state.duration);renderStage()}
 function addImage(data,name){var n=state.layers.length+1,l={id:id(),type:'image',name:name||('Image '+n),src:data,x:25,y:25,w:50,h:50,scale:1,rotation:0,color:'#ffffff',fontSize:64,opacity:100,visible:true,locked:false,keys:[]};l.keys=[{t:0,x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}];state.layers.push(l);state.selected=l.id;render();$('status').textContent='Image imported'}
-function duplicateLayer(){var l=selected();if(!l)return;var copy=JSON.parse(JSON.stringify(l));copy.id=id();copy.name=l.name+' copy';copy.x=clamp(l.x+3,-100,200);copy.y=clamp(l.y+3,-100,200);state.layers.push(copy);state.selected=copy.id;render();$('status').textContent='Layer duplicated'}
+function duplicateLayer(){var l=selected();if(!l)return;checkpoint();var copy=JSON.parse(JSON.stringify(l));copy.id=id();copy.name=l.name+' copy';copy.x=clamp(l.x+3,-100,200);copy.y=clamp(l.y+3,-100,200);state.layers.push(copy);state.selected=copy.id;render();$('status').textContent='Layer duplicated'}
 function addKey(){
  var l=selected();if(!l){$('status').textContent='Select a layer before adding a keyframe';return}
- var p=valueAt(l,state.time),existing=l.keys.find(function(k){return Math.abs(k.t-state.time)<.0001});
+ checkpoint();var p=valueAt(l,state.time),existing=l.keys.find(function(k){return Math.abs(k.t-state.time)<.0001});
  p.t=state.time;
  if(existing)Object.keys(p).forEach(function(k){if(k!=='t')existing[k]=p[k]});
  else l.keys.push(p);
@@ -203,6 +204,7 @@ function setAnimatedValue(l,key,value){
 }
 function stop(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$('playBtn').textContent='▶ Play'}
 function play(){if(state.playing){stop();return}if(state.time>=state.duration)setTime(0);state.playing=true;$('playBtn').textContent='Ⅱ Pause';state.lastTick=performance.now();function tick(now){if(!state.playing)return;var dt=(now-state.lastTick)/1000;state.lastTick=now;state.time+=dt;if(state.time>state.duration){setTime(0)}else{state.time=Math.min(state.time,state.duration);renderStage()}state.raf=requestAnimationFrame(tick)}state.raf=requestAnimationFrame(tick)}
+function renderVideo(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){alert('Video rendering is not supported in this browser.');return}stop();var can=document.createElement('canvas');can.width=1920;can.height=1080;var ctx=can.getContext('2d'),stream=can.captureStream(state.fps),mime=MediaRecorder.isTypeSupported('video/mp4;codecs=h264')?'video/mp4;codecs=h264':'video/webm;codecs=vp9',rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){alert('Could not start render: '+e.message);return}var chunks=[],start=performance.now(),old=state.time,duration=state.duration,fps=state.fps;rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};rec.onstop=function(){var mt=rec.mimeType||'video/webm',ext=mt.indexOf('mp4')>=0?'mp4':'webm';download(new Blob(chunks,{type:mt}),'ae25-render.'+ext);state.time=old;renderStage();$('status').textContent='Video rendered · '+ext.toUpperCase()};rec.start();$('status').textContent='Rendering video… keep tab open';function frame(){var t=(performance.now()-start)/1000;if(t>=duration){rec.stop();return}state.time=t;ctx.fillStyle='#090b10';ctx.fillRect(0,0,1920,1080);state.layers.forEach(function(l){if(l.visible===false)return;var p=valueAt(l,t),x=p.x*19.2,y=p.y*10.8,w=p.w*19.2,h=p.h*10.8;ctx.save();ctx.globalAlpha=clamp(p.opacity,0,100)/100;ctx.translate(x+w/2,y+h/2);ctx.rotate(p.rotation*Math.PI/180);ctx.scale(p.scale,p.scale);if(l.type==='shape'){ctx.fillStyle=l.color;ctx.fillRect(-w/2,-h/2,w,h)}else if(l.type==='image'){var im=new Image();im.src=l.src;if(im.complete)try{ctx.drawImage(im,-w/2,-h/2,w,h)}catch(e){}}else{ctx.fillStyle=l.color;ctx.font='650 '+l.fontSize+'px Arial';ctx.textBaseline='middle';ctx.fillText(l.text,-w/2,-h/2,w)}ctx.restore()});if(t+1/fps>=duration){rec.stop();return}setTimeout(frame,1000/fps)}frame()}
 function download(blob,name){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1200)}
 function save(){var project={format:'AE25-chromebook-project',version:2,duration:state.duration,fps:state.fps,layers:state.layers};download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'ae25-project.json');$('status').textContent='Project saved as JSON'}
 function openProject(p){
@@ -211,8 +213,8 @@ function openProject(p){
  state.layers=p.layers.map(function(old){var l=Object.assign({id:id(),type:'text',name:'Layer',text:'',x:25,y:25,w:50,h:25,scale:1,rotation:0,color:'#ffffff',fontSize:64,opacity:100,visible:true,locked:false,keys:[]},old);if(!Array.isArray(l.keys))l.keys=[];if(!l.keys.length){var k=baseProps(l);k.t=0;l.keys=[k]}sortKeys(l);return l});
  state.selected=state.layers[0]?state.layers[0].id:null;setTime(0);render();
 }
-$('addText').onclick=function(){addLayer('text')};$('addRect').onclick=function(){addLayer('shape')};$('toolText').onclick=function(){addLayer('text')};$('toolShape').onclick=function(){addLayer('shape')};$('quickKey').onclick=addKey;$('quickPlay').onclick=play;
-$('keyBtn').onclick=addKey;$('duplicateBtn').onclick=duplicateLayer;$('playBtn').onclick=play;$('stopBtn').onclick=function(){stop();setTime(0)};
+$('addText').onclick=function(){addLayer('text')};$('addRect').onclick=function(){addLayer('shape')};$('imageBtn').onclick=function(){$('imageFile').click()};$('imageFile').onchange=function(ev){var file=ev.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){checkpoint();addImage(reader.result,file.name)};reader.readAsDataURL(file);ev.target.value=''};$('toolText').onclick=function(){addLayer('text')};$('toolShape').onclick=function(){addLayer('shape')};$('quickKey').onclick=addKey;$('quickPlay').onclick=play;
+$('keyBtn').onclick=addKey;$('duplicateBtn').onclick=duplicateLayer;$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;$('playBtn').onclick=play;$('stopBtn').onclick=function(){stop();setTime(0)};
 $('scrubber').oninput=function(){setTime(Number(this.value))};
 $('duration').onchange=function(){state.duration=clamp(this.value,1,300);setTime(Math.min(state.time,state.duration));renderTimeline();$('durationLabel').textContent=state.duration.toFixed(1)+'s'};
 $('fps').onchange=function(){state.fps=Number(this.value)};
@@ -220,6 +222,7 @@ $('newBtn').onclick=function(){if(confirm('Start a new project? Unsaved changes 
 $('saveBtn').onclick=save;
 $('projectFile').onchange=async function(ev){var f=ev.target.files[0];if(!f)return;try{var txt=await f.text();if(f.name.toLowerCase().endsWith('.aep'))throw Error('AEP is a proprietary After Effects format and cannot be decoded by this browser editor.');if(f.name.toLowerCase().endsWith('.aepx')){var xml=new DOMParser().parseFromString(txt,'application/xml');if(xml.querySelector('parsererror'))throw Error('The AEPX file is not valid XML.');throw Error('This AEPX file is valid XML, but translating After Effects compositions and effects into this editor is not implemented yet.');}openProject(JSON.parse(txt));$('status').textContent='Project opened'}catch(err){alert('Could not open file: '+err.message)}ev.target.value=''};
 $('presetFile').onchange=function(ev){var f=ev.target.files[0];if(!f)return;alert('The file "'+f.name+'" was selected. FFX is a proprietary preset format; applying it is not supported yet.');$('status').textContent='FFX import is not available yet';ev.target.value=''};
+$('exportVideoBtn').onclick=renderVideo;
 $('exportBtn').onclick=function(){
  var svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">','<rect width="1920" height="1080" fill="#090b10"/>'];
  state.layers.forEach(function(l){var p=valueAt(l,state.time),x=p.x*19.2,y=p.y*10.8,w=p.w*19.2,h=p.h*10.8,op=clamp(p.opacity,0,100)/100;
@@ -231,8 +234,8 @@ $('exportBtn').onclick=function(){
  svg.push('</svg>');download(new Blob([svg.join('')],{type:'image/svg+xml'}),'ae25-frame.svg');
 };
 $('stage').addEventListener('click',function(){state.selected=null;renderProps();renderLayers();renderStage()});
-document.addEventListener('keydown',function(e){var tag=document.activeElement&&document.activeElement.tagName,typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();duplicateLayer()}else if(!typing&&e.key==='Delete'){var l=selected();if(l&&!l.locked){state.layers=state.layers.filter(function(x){return x.id!==l.id});state.selected=null;render()}}else if(!typing&&e.code==='Space'){e.preventDefault();play()}else if(!typing&&e.key.toLowerCase()==='k'){e.preventDefault();addKey()}else if(!typing&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0){var l=selected();if(l&&!l.locked){e.preventDefault();var k=e.shiftKey?1:.2;var p=valueAt(l,state.time);setAnimatedValue(l,'x',clamp(p.x+(e.key==='ArrowLeft'?-k:e.key==='ArrowRight'?k:0),-100,200));setAnimatedValue(l,'y',clamp(p.y+(e.key==='ArrowUp'?-k:e.key==='ArrowDown'?k:0),-100,200));renderStage();renderTimeline()}}});
-render();
+document.addEventListener('keydown',function(e){var tag=document.activeElement&&document.activeElement.tagName,typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){e.preventDefault();redo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();duplicateLayer()}else if(!typing&&e.key==='Delete'){var l=selected();if(l&&!l.locked){state.layers=state.layers.filter(function(x){return x.id!==l.id});state.selected=null;render()}}else if(!typing&&e.code==='Space'){e.preventDefault();play()}else if(!typing&&e.key.toLowerCase()==='k'){e.preventDefault();addKey()}else if(!typing&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0){var l=selected();if(l&&!l.locked){e.preventDefault();var k=e.shiftKey?1:.2;var p=valueAt(l,state.time);setAnimatedValue(l,'x',clamp(p.x+(e.key==='ArrowLeft'?-k:e.key==='ArrowRight'?k:0),-100,200));setAnimatedValue(l,'y',clamp(p.y+(e.key==='ArrowUp'?-k:e.key==='ArrowDown'?k:0),-100,200));renderStage();renderTimeline()}}});
+try{var z=JSON.parse(localStorage.getItem('ae25-autosave')||'null');if(z&&Array.isArray(z.layers))Object.assign(state,z)}catch(e){}render();histUI();
 })();
 </script>
 </body>
