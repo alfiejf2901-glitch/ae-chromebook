@@ -184,7 +184,28 @@ function renderTimeline(){
   row.append(nm,line);$('tracks').appendChild(row);
  });
 }
-function render(){renderLayers();renderProps();renderTimeline();renderStage();autosave();histUI();var active=selected();$('effectHint').textContent=active?'Editing: '+active.name+' · '+active.type+' layer. Adjust detailed values in the Properties panel.':'Select a layer in the Project panel to show its controls here.';$('duration').value=state.duration;$('fps').value=String(state.fps);$('durationLabel').textContent=state.duration.toFixed(1)+'s'}
+function renderEffectControls(){
+ var root=$('effectHint'),l=selected();
+ if(!l){root.innerHTML='Select a layer in the Project panel to add and adjust effects.';return}
+ root.innerHTML='<div class="hint" style="padding:4px 0 10px;color:#dcd8ff">Effects for <strong>'+esc(l.name)+'</strong></div>'+
+ '<div class="field"><label>Blur · '+(l.blur||0)+' px</label><input data-fx="blur" type="range" min="0" max="40" step="0.5" value="'+(l.blur||0)+'"></div>'+
+ '<div class="field"><label>Brightness · '+(l.brightness===undefined?100:l.brightness)+'%</label><input data-fx="brightness" type="range" min="0" max="300" value="'+(l.brightness===undefined?100:l.brightness)+'"></div>'+
+ '<div class="field"><label>Contrast · '+(l.contrast===undefined?100:l.contrast)+'%</label><input data-fx="contrast" type="range" min="0" max="300" value="'+(l.contrast===undefined?100:l.contrast)+'"></div>'+
+ '<div class="field"><label>Saturation · '+(l.saturation===undefined?100:l.saturation)+'%</label><input data-fx="saturation" type="range" min="0" max="300" value="'+(l.saturation===undefined?100:l.saturation)+'"></div>'+
+ '<div class="field"><label>Mask</label><select data-fx="mask"><option value="none">None</option><option value="circle" '+(l.mask==='circle'?'selected':'')+'>Ellipse</option><option value="rounded" '+(l.mask==='rounded'?'selected':'')+'>Rounded</option></select></div>'+
+ '<div class="hint">These are live layer effects. Imported FFX presets are inspected only and are not applied automatically.</div>';
+ root.querySelectorAll('[data-fx]').forEach(function(input){
+  input.addEventListener('focus',function(){checkpoint()},{once:true});
+  input.addEventListener('input',function(){
+   var key=input.dataset.fx,v=input.value;
+   l[key]=['blur','brightness','contrast','saturation'].indexOf(key)>=0?Number(v):v;
+   var lab=input.parentElement.querySelector('label');
+   if(lab&&key!=='mask')lab.textContent=({blur:'Blur · '+l.blur+' px',brightness:'Brightness · '+l.brightness+'%',contrast:'Contrast · '+l.contrast+'%',saturation:'Saturation · '+l.saturation+'%'})[key];
+   renderStage();autosave();
+  });
+ });
+}
+function render(){renderLayers();renderProps();renderTimeline();renderStage();renderEffectControls();autosave();histUI();$('duration').value=state.duration;$('fps').value=String(state.fps);$('durationLabel').textContent=state.duration.toFixed(1)+'s'}
 function setTime(t){state.time=clamp(t,0,state.duration);renderStage();syncAll()}
 function addImage(data,name,type){checkpoint();var n=state.layers.length+1,l={id:id(),type:type||'image',name:name||('Media '+n),src:data,x:25,y:25,w:50,h:50,scale:1,rotation:0,color:'#ffffff',fontSize:64,opacity:100,visible:true,locked:false,keys:[]};l.keys=[{t:0,x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}];state.layers.push(l);state.selected=l.id;render();$('status').textContent=type==='image'?'Image imported':type==='video'?'Video imported':'Audio imported'}
 function mediaEl(l,audio){if(!l._el){var e=document.createElement(audio?'audio':'video');e.src=l.src;e.preload='auto';e.playsInline=true;e.addEventListener('loadedmetadata',function(){if(l.type==='video')renderStage();renderTimeline()});e.addEventListener('error',function(){$('status').textContent='Media could not be decoded by this browser'});Object.defineProperty(l,'_el',{value:e,writable:true,configurable:true})}return l._el}function syncMedia(l,e){if(!e||!Number.isFinite(e.duration))return;var t=Math.min(state.time,Math.max(0,e.duration-.05));if(!state.playing&&Math.abs(e.currentTime-t)>.2)try{e.currentTime=t}catch(x){}if(state.playing&&e.paused)e.play().catch(function(){});if(!state.playing&&!e.paused)e.pause()}function syncAll(){state.layers.forEach(function(l){if(l.type==='video'||l.type==='audio')syncMedia(l,mediaEl(l,l.type==='audio'))})}
