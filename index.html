@@ -236,7 +236,7 @@ function inspectFFX(buffer){
  for(var i=0;i<runs.length;i++){
   if(runs[i]==='tdsn'&&runs[i+1]==='Utf8'&&runs[i+2]){
    var nm=runs[i+2].trim();
-   if(nm&&nm.length<100&&!/^(LIST|Utf8|tdmn|tdsn)$/.test(nm)&&effects.indexOf(nm)<0)effects.push(nm);
+   if(nm&&nm.length<100&&!/^(LIST|Utf8|tdmn|tdsn|tdb4)$/.test(nm)&&!/tdb4$/.test(nm)&&parameters.indexOf(nm)<0&&effects.indexOf(nm)<0)effects.push(nm);
   }
   if(runs[i]==='pard'&&runs[i+1]){
    var label=runs[i+1].trim();
