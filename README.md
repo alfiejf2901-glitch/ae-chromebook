@@ -1,24 +1,37 @@
-# AE25 Chromebook
+# AE25 Chromebook — Motion Studio
 
-A lightweight, browser-based motion-design editor prototype designed to run on Chromebooks. It uses plain HTML, CSS, and JavaScript; no build tools or installation are required.
+A lightweight browser-based motion-design editor for Chromebooks. It runs as a static website and does not need an install or build step.
 
-## Run it
-Open [index.html](./index.html) in a modern browser, or enable GitHub Pages in the repository settings to host it as a static site.
+## Open the editor
 
-## Included in this prototype
-- Composition preview with text and rectangle layers
-- Basic layer selection and property editing (position, size, colour, font size, opacity)
-- Simple timeline with playhead and manually added keyframe markers
-- Save and reopen projects in the prototype's own JSON format
-- Export the current composition as an SVG frame
+Visit the GitHub Pages site after Pages is enabled:
 
-## After Effects format limitations
-This is **not** a native After Effects replacement and does not currently provide full project compatibility:
-- `.aep` is a proprietary format and cannot be opened here.
-- `.aepx` is XML-based; this prototype can inspect that it is valid XML, but does not yet convert its compositions and layers into editable objects.
-- `.ffx` is a proprietary binary preset format; this prototype can detect the file but cannot decode or apply the preset.
+https://alfiejf2901-glitch.github.io/ae-chromebook/
 
-Use the prototype's JSON project format to save and continue editing work in this version.
+If the page is not published yet, open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then save. GitHub may take a few minutes to publish the first build.
+
+## Current features
+
+- Responsive dark editor layout for desktop and Chromebook-sized screens.
+- Text and rectangle layers, layer selection, reordering and deletion.
+- Editable position, size, colour, scale, rotation, font size and opacity.
+- Timeline scrubbing and real-time playback.
+- Keyframes for position, size, scale, rotation and opacity, with linear interpolation between keys.
+- Save and reopen projects in the AE25 JSON project format.
+- Export the current composition frame as SVG.
+- Keyboard shortcuts: Space to play/pause, K to add a keyframe, Ctrl/⌘+S to save.
+
+## Important format compatibility
+
+This project is an independent browser editor, **not Adobe After Effects and not a native After Effects project converter**.
+
+- `.json`: supported for projects saved by this editor.
+- `.aep`: not supported. It is a proprietary After Effects project format.
+- `.aepx`: the file is XML-based, but converting its full composition, footage, effects, expressions and layer data into this editor is not implemented.
+- `.ffx`: preset selection is detected, but decoding and applying After Effects presets is not implemented.
+
+Do not rely on this editor to preserve or convert an After Effects project. Keep a backup of original project files and use the editor's own JSON format for work created here.
 
 ## Roadmap
-AEPX layer mapping, richer keyframe interpolation, transforms, effects, audio/video export, and expanded import/export support are future development goals.
+
+Potential future work includes media and audio tracks, easing controls, more shape types, effects, video rendering, richer import/export, and a dedicated AEPX conversion pipeline.
