@@ -117,10 +117,14 @@ function nodeValueAt(n,t){
  return Number(n.value)||0;
 }
 function setNodeValue(n,v,t){
- n.value=v;n.keys=Array.isArray(n.keys)?n.keys:[];
+ n.keys=Array.isArray(n.keys)?n.keys:[];
  var k=n.keys.find(function(x){return Math.abs(x.t-t)<.0001});
- if(k)k.value=v;else if(t===0&&!n.keys.length)n.keys.push({t:0,value:v});else n.keys.push({t:t,value:v});
- n.keys.sort(function(a,b){return a.t-b.t});
+ if(k)k.value=v;
+ else{
+  if(t>0&&!n.keys.length)n.keys.push({t:0,value:Number(n.value)||0});
+  n.keys.push({t:t,value:v});
+ }
+ n.value=v;n.keys.sort(function(a,b){return a.t-b.t});
 }
 function nodeFilter(l,t){
  var out=[];(l.nodes||[]).forEach(function(n){
