@@ -14,8 +14,7 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
 
 .node-graph-panel{position:fixed;z-index:20;inset:7vh 6vw;background:#171a23;border:1px solid #625b91;border-radius:12px;box-shadow:0 24px 90px #000b;overflow:auto;padding:16px}
 .node-graph-head{display:flex;align-items:center;gap:10px;position:sticky;top:-16px;background:#171a23;padding:4px 0 12px;z-index:2;border-bottom:1px solid var(--line)}
-.node-graph-head h2{font-size:14px;margin:0}.node-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding-top:14px}
-.node-card{background:#222633;border:1px solid #454b60;border-radius:9px;padding:12px;min-width:0}
+.node-graph-head h2{font-size:14px;margin:0}.node-list{display:flex;align-items:stretch;gap:28px;padding:24px 10px 18px;overflow-x:auto;min-height:190px}.node-card{position:relative;flex:0 0 230px;background:#222633;border:1px solid #555d76;border-radius:10px;padding:12px;min-width:0;box-shadow:0 8px 22px #0005}.node-card:before,.node-card:after{content:'';position:absolute;top:50%;width:15px;height:2px;background:#9184ff}.node-card:before{left:-16px}.node-card:after{right:-16px}.node-card:first-child:before{display:none}.node-card .node-port{width:9px;height:9px;border-radius:50%;background:#a99fff;border:2px solid #222633;position:absolute;top:calc(50% - 4px);left:-6px}.node-terminal{flex:0 0 120px;display:grid;place-items:center;border:1px dashed #77718f;border-radius:10px;color:#c9c4ee;background:#1d2030;padding:12px;text-align:center}.node-card.disabled{opacity:.48;border-style:dashed}.node-actions{display:flex;gap:4px;flex-wrap:wrap}.node-actions button{padding:4px 7px;font-size:11px}
 .node-card strong{display:block;margin-bottom:8px}.node-card label{display:block;color:var(--muted);font-size:11px;margin:8px 0 4px}
 .node-card input{width:100%;accent-color:var(--accent)}.node-card .node-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .node-empty{color:var(--muted);padding:20px;border:1px dashed #454b60;border-radius:8px}
@@ -111,6 +110,7 @@ function valueAt(l,t){
 }
 function nodeFilter(l){
  var out=[];(l.nodes||[]).forEach(function(n){
+  if(n.enabled===false)return;
   var v=Number(n.value)||0;
   if(n.type==='blur')out.push('blur('+Math.max(0,v)+'px)');
   else if(n.type==='brightness')out.push('brightness('+Math.max(0,v)+'%)');
@@ -118,28 +118,33 @@ function nodeFilter(l){
   else if(n.type==='saturate')out.push('saturate('+Math.max(0,v)+'%)');
   else if(n.type==='hue')out.push('hue-rotate('+v+'deg)');
   else if(n.type==='grayscale')out.push('grayscale('+clamp(v,0,100)+'%)');
+  else if(n.type==='sepia')out.push('sepia('+clamp(v,0,100)+'%)');
+  else if(n.type==='invert')out.push('invert('+clamp(v,0,100)+'%)');
  });
  return out.length?' '+out.join(' '):'';
 }
 function renderNodeGraph(){
  var panel=$('nodeGraphPanel'),l=selected();
  panel.hidden=false;
- var head='<div class="node-graph-head"><h2>◇ Node Graph · '+esc(l?l.name:'No layer selected')+'</h2><div class="grow"></div><select id="newNodeType"><option value="blur">Blur</option><option value="brightness">Brightness</option><option value="contrast">Contrast</option><option value="saturate">Saturation</option><option value="hue">Hue Rotate</option><option value="grayscale">Grayscale</option></select><button id="addNodeBtn" class="primary">＋ Add Node</button><button id="closeNodeGraph">Close</button></div>';
+ var head='<div class="node-graph-head"><h2>◇ Node Graph · '+esc(l?l.name:'No layer selected')+'</h2><div class="grow"></div><select id="newNodeType"><option value="blur">Blur</option><option value="brightness">Brightness</option><option value="contrast">Contrast</option><option value="saturate">Saturation</option><option value="hue">Hue Rotate</option><option value="grayscale">Grayscale</option><option value="sepia">Sepia</option><option value="invert">Invert</option></select><button id="addNodeBtn" class="primary">＋ Add Node</button><button id="closeNodeGraph">Close</button></div>';
  if(!l){panel.innerHTML=head+'<div class="node-empty">Select a layer first, then add effect nodes to build its processing chain.</div>';}
  else{
   l.nodes=l.nodes||[];
+  var labels={blur:'Blur',brightness:'Brightness',contrast:'Contrast',saturate:'Saturation',hue:'Hue Rotate',grayscale:'Grayscale',sepia:'Sepia',invert:'Invert'};
   var cards=l.nodes.map(function(n,i){
-   var labels={blur:'Blur',brightness:'Brightness',contrast:'Contrast',saturate:'Saturation',hue:'Hue Rotate',grayscale:'Grayscale'};
    var units=n.type==='blur'?' px':n.type==='hue'?'°':'%';
    var min=n.type==='brightness'||n.type==='contrast'||n.type==='saturate'?0:n.type==='hue'?-180:0;
    var max=n.type==='brightness'||n.type==='contrast'||n.type==='saturate'?300:n.type==='hue'?180:n.type==='blur'?80:100;
-   return '<div class="node-card"><div class="node-row"><strong>'+labels[n.type]+' Node</strong><button data-remove-node="'+i+'">Remove</button></div><label>Value · <span id="nodeValue'+i+'">'+n.value+units+'</span></label><input data-node-value="'+i+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+n.value+'"><div class="muted">Layer input → '+labels[n.type]+' → Layer output</div></div>';
+   var enabled=n.enabled!==false;
+   return '<div class="node-card'+(enabled?'':' disabled')+'"><span class="node-port"></span><div class="node-row"><strong>'+labels[n.type]+' Node</strong><span class="muted">'+(i+1)+'</span></div><div class="node-actions"><button data-toggle-node="'+i+'">'+(enabled?'Bypass':'Enable')+'</button><button data-node-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button data-node-down="'+i+'" '+(i===l.nodes.length-1?'disabled':'')+'>↓</button><button data-remove-node="'+i+'">Remove</button></div><label>Value · <span id="nodeValue'+i+'">'+n.value+units+'</span></label><input data-node-value="'+i+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+n.value+'" '+(enabled?'':'disabled')+'><div class="muted">'+(enabled?'Effect active in chain':'Bypassed · output passes through')+'</div></div>';
   }).join('');
-  panel.innerHTML=head+'<div class="node-list">'+(cards||'<div class="node-empty">No effect nodes yet. Add a node to start building this layer’s effect chain.</div>')+'</div>';
+  panel.innerHTML=head+'<div class="node-list"><div class="node-terminal">LAYER<br>INPUT</div>'+(cards||'<div class="node-empty">No effects yet. Add a node to start the chain.</div>')+'<div class="node-terminal">COMPOSITION<br>OUTPUT</div></div><div class="hint">Processing order runs from left to right. Reorder nodes with ↑ and ↓. Bypassed nodes remain saved in the chain.</div>';
  }
  $('closeNodeGraph').onclick=function(){panel.hidden=true};
- $('addNodeBtn').onclick=function(){if(!l)return;var t=$('newNodeType').value,defaults={blur:8,brightness:120,contrast:110,saturate:130,hue:30,grayscale:50};checkpoint();l.nodes=l.nodes||[];l.nodes.push({id:id(),type:t,value:defaults[t]});renderNodeGraph();renderStage();autosave()};
+ $('addNodeBtn').onclick=function(){if(!l)return;var t=$('newNodeType').value,defaults={blur:8,brightness:120,contrast:110,saturate:130,hue:30,grayscale:50,sepia:50,invert:100};checkpoint();l.nodes=l.nodes||[];l.nodes.push({id:id(),type:t,value:defaults[t],enabled:true});renderNodeGraph();renderStage();autosave()};
  panel.querySelectorAll('[data-remove-node]').forEach(function(b){b.onclick=function(){checkpoint();l.nodes.splice(Number(b.dataset.removeNode),1);renderNodeGraph();renderStage();autosave()}});
+ panel.querySelectorAll('[data-toggle-node]').forEach(function(b){b.onclick=function(){checkpoint();var n=l.nodes[Number(b.dataset.toggleNode)];n.enabled=n.enabled===false;renderNodeGraph();renderStage();autosave()}});
+ panel.querySelectorAll('[data-node-up],[data-node-down]').forEach(function(b){b.onclick=function(){var i=Number(b.hasAttribute('data-node-up')?b.dataset.nodeUp:b.dataset.nodeDown),j=i+(b.hasAttribute('data-node-up')?-1:1);if(j<0||j>=l.nodes.length)return;checkpoint();var tmp=l.nodes[i];l.nodes[i]=l.nodes[j];l.nodes[j]=tmp;renderNodeGraph();renderStage();autosave()}});
  panel.querySelectorAll('[data-node-value]').forEach(function(inp){inp.oninput=function(){var i=Number(inp.dataset.nodeValue),n=l.nodes[i];if(!n)return;n.value=Number(inp.value);var label=$('nodeValue'+i);if(label)label.textContent=n.value+(n.type==='blur'?' px':n.type==='hue'?'°':'%');renderStage();autosave()}});
 }
 function renderStage(){
