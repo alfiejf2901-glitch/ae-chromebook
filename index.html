@@ -24,7 +24,7 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
 <main>
 <section class="panel left">
  <h2>Project · Layers</h2>
- <div class="addbar"><button id="addText">＋ Text</button><button id="addRect">＋ Rectangle</button><button id="addEllipse">＋ Ellipse</button><button id="imageBtn">＋ Media</button><input id="imageFile" type="file" accept="image/*,video/*,audio/*"></div>
+ <div class="addbar"><button id="addText">＋ Text</button><button id="addRect">＋ Rectangle</button><button id="addEllipse">＋ Ellipse</button><button id="imageBtn">＋ Media</button><input id="imageFile" type="file" accept="image/*,video/*,audio/*" multiple></div>
  <div id="layers"></div>
  <div class="footer">Drag layers in the Composition viewer. Select a layer, move the playhead and add keyframes to animate it.</div>
 </section>
@@ -72,7 +72,7 @@ main{height:calc(100vh - 58px);min-height:680px;display:grid;grid-template-colum
  <h2>Project settings</h2>
  <div class="field pair"><div><label>Duration (seconds)</label><input id="duration" type="number" min="1" max="300" step="1" value="10"></div><div><label>Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div></div>
  <div class="notice">Format note: this editor saves its own JSON projects. AEP/AEPX/FFX support is not native yet; see README for details.</div>
- <div class="footer">Keyboard: Space = play/pause · K = add keyframe · Ctrl/⌘ + S = save.</div>
+ <div class="footer">Keyboard: Space = play/pause · K = add keyframe · M = add marker · Ctrl/⌘ + S = save.</div>
 </section>
 </main>
 <script>
@@ -87,7 +87,7 @@ function snap(){return JSON.stringify({layers:state.layers,markers:state.markers
 function clamp(v,a,b){return Math.max(a,Math.min(b,Number(v)||0))}
 function sortKeys(l){l.keys.sort(function(a,b){return a.t-b.t})}
 function addLayer(type,variant){
- checkpoint();var n=state.layers.length+1,l={id:id(),type:type,shapeKind:variant||'rect',name:(type==='text'?'Text ':type==='shape'?(variant==='ellipse'?'Ellipse ':'Rectangle '):'Layer ')+n,text:type==='text'?'Your text here':'',fontFamily:'Arial',x:25,y:30,w:50,h:24,scale:1,rotation:0,color:type==='text'?'#ffffff':'#7768ef',fontSize:64,opacity:100,visible:true,locked:false,inPoint:0,outPoint:10,blur:0,brightness:100,contrast:100,saturation:100,glow:0,glowColor:'#8b5cf6',shadow:0,shadowBlur:12,shadowColor:'#000000',hue:0,grayscale:0,sepia:0,invert:0,stroke:0,strokeColor:'#ffffff',mask:'none',easing:'linear',keys:[]};
+ checkpoint();var n=state.layers.length+1,l={id:id(),type:type,shapeKind:variant||'rect',name:(type==='text'?'Text ':type==='shape'?(variant==='ellipse'?'Ellipse ':'Rectangle '):'Layer ')+n,text:type==='text'?'Your text here':'',fontFamily:'Arial',x:25,y:30,w:50,h:24,scale:1,rotation:0,color:type==='text'?'#ffffff':'#7768ef',fontSize:64,opacity:100,visible:true,locked:false,inPoint:0,outPoint:state.duration,blur:0,brightness:100,contrast:100,saturation:100,glow:0,glowColor:'#8b5cf6',shadow:0,shadowBlur:12,shadowColor:'#000000',hue:0,grayscale:0,sepia:0,invert:0,stroke:0,strokeColor:'#ffffff',mask:'none',easing:'linear',keys:[]};
  l.keys=[{t:0,x:l.x,y:l.y,w:l.w,h:l.h,scale:l.scale,rotation:l.rotation,opacity:l.opacity}];
  state.layers.push(l);state.selected=l.id;render();
 }
@@ -256,7 +256,9 @@ function openProject(p){
  state.layers=p.layers.map(function(old){var l=Object.assign({id:id(),type:'text',name:'Layer',text:'',inPoint:0,outPoint:state.duration,x:25,y:25,w:50,h:25,rotation:0,color:'#ffffff',fontSize:64,opacity:100,visible:true,locked:false,keys:[]},old);if(!Array.isArray(l.keys))l.keys=[];if(!l.keys.length){var k=baseProps(l);k.t=0;l.keys=[k]}sortKeys(l);return l});
  state.selected=state.layers[0]?state.layers[0].id:null;setTime(0);render();
 }
-$('addText').onclick=function(){addLayer('text')};$('addRect').onclick=function(){addLayer('shape','rect')};$('addEllipse').onclick=function(){addLayer('shape','ellipse')};$('markerBtn').onclick=addMarker;$('imageBtn').onclick=function(){$('imageFile').click()};$('imageFile').onchange=function(ev){var file=ev.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){addImage(reader.result,file.name,file.type.indexOf('video/')===0?'video':file.type.indexOf('audio/')===0?'audio':'image')};reader.readAsDataURL(file);ev.target.value=''};$('toolText').onclick=function(){addLayer('text')};$('toolShape').onclick=function(){addLayer('shape')};$('quickKey').onclick=addKey;$('quickPlay').onclick=play;
+$('addText').onclick=function(){addLayer('text')};$('addRect').onclick=function(){addLayer('shape','rect')};$('addEllipse').onclick=function(){addLayer('shape','ellipse')};$('markerBtn').onclick=addMarker;$('imageBtn').onclick=function(){$('imageFile').click()};function importMediaFiles(files){Array.from(files||[]).forEach(function(file){if(!(file.type.indexOf('image/')===0||file.type.indexOf('video/')===0||file.type.indexOf('audio/')===0))return;var reader=new FileReader();reader.onload=function(){addImage(reader.result,file.name,file.type.indexOf('video/')===0?'video':file.type.indexOf('audio/')===0?'audio':'image')};reader.onerror=function(){$('status').textContent='Could not read '+file.name};reader.readAsDataURL(file)});}
+$('imageFile').onchange=function(ev){importMediaFiles(ev.target.files);ev.target.value=''};
+$('stage').addEventListener('dragover',function(ev){ev.preventDefault();$('status').textContent='Drop media to import'});$('stage').addEventListener('drop',function(ev){ev.preventDefault();importMediaFiles(ev.dataTransfer.files)});$('toolText').onclick=function(){addLayer('text')};$('toolShape').onclick=function(){addLayer('shape')};$('quickKey').onclick=addKey;$('quickPlay').onclick=play;
 $('keyBtn').onclick=addKey;$('duplicateBtn').onclick=duplicateLayer;$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;$('playBtn').onclick=play;$('stopBtn').onclick=function(){stop();setTime(0)};
 $('scrubber').oninput=function(){setTime(Number(this.value))};
 $('duration').onchange=function(){state.duration=clamp(this.value,1,300);setTime(Math.min(state.time,state.duration));renderTimeline();$('durationLabel').textContent=state.duration.toFixed(1)+'s'};
@@ -342,7 +344,7 @@ function exportStill(format){
 }
 $('exportBtn').onclick=function(){exportStill('image/png')};
 $('exportJpgBtn').onclick=function(){exportStill('image/jpeg')};$('stage').addEventListener('click',function(){state.selected=null;renderProps();renderLayers();renderStage();renderEffectControls()});
-document.addEventListener('keydown',function(e){var tag=document.activeElement&&document.activeElement.tagName,typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){e.preventDefault();redo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();duplicateLayer()}else if(!typing&&e.key==='Delete'){var l=selected();if(l&&!l.locked){state.layers=state.layers.filter(function(x){return x.id!==l.id});state.selected=null;render()}}else if(!typing&&e.code==='Space'){e.preventDefault();play()}else if(!typing&&e.key.toLowerCase()==='k'){e.preventDefault();addKey()}else if(!typing&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0){var l=selected();if(l&&!l.locked){e.preventDefault();var k=e.shiftKey?1:.2;var p=valueAt(l,state.time);setAnimatedValue(l,'x',clamp(p.x+(e.key==='ArrowLeft'?-k:e.key==='ArrowRight'?k:0),-100,200));setAnimatedValue(l,'y',clamp(p.y+(e.key==='ArrowUp'?-k:e.key==='ArrowDown'?k:0),-100,200));renderStage();renderTimeline()}}});
+document.addEventListener('keydown',function(e){var tag=document.activeElement&&document.activeElement.tagName,typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){e.preventDefault();redo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&!typing){e.preventDefault();duplicateLayer()}else if(!typing&&e.key==='Delete'){var l=selected();if(l&&!l.locked){state.layers=state.layers.filter(function(x){return x.id!==l.id});state.selected=null;render()}}else if(!typing&&e.code==='Space'){e.preventDefault();play()}else if(!typing&&e.key.toLowerCase()==='k'){e.preventDefault();addKey()}else if(!typing&&e.key.toLowerCase()==='m'){e.preventDefault();addMarker()}else if(!typing&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0){var l=selected();if(l&&!l.locked){e.preventDefault();var k=e.shiftKey?1:.2;var p=valueAt(l,state.time);setAnimatedValue(l,'x',clamp(p.x+(e.key==='ArrowLeft'?-k:e.key==='ArrowRight'?k:0),-100,200));setAnimatedValue(l,'y',clamp(p.y+(e.key==='ArrowUp'?-k:e.key==='ArrowDown'?k:0),-100,200));renderStage();renderTimeline()}}});
 try{var z=JSON.parse(localStorage.getItem('ae25-autosave')||'null');if(z&&Array.isArray(z.layers))Object.assign(state,z)}catch(e){}render();histUI();
 })();
 </script>
